@@ -51,7 +51,7 @@ internal sealed class SettingsPopup : ContextMenuStrip
         if (disposing) menuFont?.Dispose();
     }
 
-    internal enum Icon { Server, Tray, Chat, Share }
+    internal enum Icon { Server, Tray, Title, Chat, Share }
 
     internal sealed class Item(string text, Icon icon) : ToolStripMenuItem(text)
     {
@@ -141,6 +141,11 @@ internal sealed class SettingsPopup : ContextMenuStrip
                     graphics.DrawLine(pen, 8, 2, 8, 9);
                     graphics.DrawLines(pen, [new PointF(5, 6), new PointF(8, 9), new PointF(11, 6)]);
                     graphics.DrawLines(pen, [new PointF(2, 9), new PointF(2, 13.5f), new PointF(14, 13.5f), new PointF(14, 9)]);
+                    break;
+                case Icon.Title:
+                    graphics.DrawRectangle(pen, 2, 3, 12, 10);
+                    graphics.DrawLine(pen, 2, 6, 14, 6);
+                    graphics.DrawLine(pen, 5, 9.5f, 11, 9.5f);
                     break;
                 case Icon.Chat:
                     graphics.DrawPolygon(pen, [new PointF(2, 3), new PointF(14, 3), new PointF(14, 11), new PointF(7, 11), new PointF(4, 14), new PointF(4, 11), new PointF(2, 11)]);

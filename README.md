@@ -64,6 +64,8 @@ Closing the window keeps playback running by default. Launch Aurral Desktop agai
 
 
 
+While a track is playing or paused, the window title shows it, song first, for example `Forever · Stratovarius · Aurral`. Paused tracks start with `(Paused)` and 30-second previews with `(Preview)`, so the taskbar thumbnail and window switcher show what's playing. To keep the title as just the app name, for example while sharing your screen, turn off **Show Track in Window Title** in the **Settings** menu.
+
 Use the title-bar arrows to go back and forward. On macOS, use **⌘ + [** and **⌘ + ]**. On Linux, use **Alt + ←** and **Alt + →**.
 
 ### Discord Rich Presence

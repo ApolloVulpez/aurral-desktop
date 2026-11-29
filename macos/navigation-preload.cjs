@@ -33,6 +33,11 @@ window.addEventListener("DOMContentLoaded", () => {
   ipcRenderer.on("aurral:caption-popup-visibility", (_event, popup) => {
     for (const button of [changelog, settings]) button.setAttribute("aria-expanded", String(button.id === popup));
   });
+  const title = document.querySelector(".title");
+  ipcRenderer.on("aurral:window-title", (_event, text) => {
+    title.textContent = text;
+    document.title = text;
+  });
   ipcRenderer.on("aurral:history-state", (_event, state) => {
     back.disabled = !state.back;
     forward.disabled = !state.forward;

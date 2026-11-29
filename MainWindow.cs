@@ -35,11 +35,13 @@ internal sealed class MainWindow : Form
     private readonly ToolStripControlHost changelogContent;
     private readonly ToolStripMenuItem changeServer = new SettingsPopup.Item("Change server…", SettingsPopup.Icon.Server) { Enabled = false };
     private readonly ToolStripMenuItem minimizeToTray = new SettingsPopup.Item("Minimize to tray", SettingsPopup.Icon.Tray) { CheckOnClick = true };
+    private readonly ToolStripMenuItem trackTitle = new SettingsPopup.Item("Show Track in Window Title", SettingsPopup.Icon.Title) { CheckOnClick = true };
     private readonly ToolStripMenuItem discordActivity = new SettingsPopup.Item("Discord Rich Presence", SettingsPopup.Icon.Chat) { CheckOnClick = true };
     private readonly ToolStripMenuItem discordLinks = new SettingsPopup.Item("Share Track Details on Discord", SettingsPopup.Icon.Share) { CheckOnClick = true };
     private readonly DiscordPresence discord = new(DiscordPresence.ReadResource("Aurral.DiscordApplicationId.txt"));
     private readonly DiscordArtwork discordArtwork = new();
     private readonly System.Windows.Forms.Timer discordTimer = new() { Interval = 2000 };
+    private readonly System.Windows.Forms.Timer titleTimer = new() { Interval = 1000 };
     private readonly CaptionBar captionBar;
     private readonly ToolTip captionToolTips = new();
     private readonly TrayControls tray;
@@ -50,12 +52,13 @@ internal sealed class MainWindow : Form
     private bool altPressedAlone;
     private bool quitting;
     private bool refreshingDiscord;
+    private bool refreshingTitle;
     private string? installedChangelog;
     private bool loadingChangelog;
 
     internal MainWindow()
     {
-        Text = Application.ProductName;
+        Text = AppName;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = ContentBackground;
@@ -65,12 +68,13 @@ internal sealed class MainWindow : Form
         KeyPreview = true;
 
         minimizeToTray.Checked = ReadPreference(MinimizeToTrayFile) != "false";
+        trackTitle.Checked = ReadPreference(TrackTitleFile) != "false";
         discordActivity.Checked = ReadPreference(DiscordActivityFile) == "true";
         discordLinks.Checked = ReadPreference(DiscordLinksFile) == "true";
         discordLinks.Enabled = discordActivity.Checked;
         tray = new TrayControls(Icon, ShowExistingWindow, Quit);
         taskbarPlayback = new TaskbarPlayback(this, tray);
-        settingsMenu.Items.AddRange([changeServer, minimizeToTray, new ToolStripSeparator(), discordActivity, discordLinks]);
+        settingsMenu.Items.AddRange([changeServer, minimizeToTray, trackTitle, new ToolStripSeparator(), discordActivity, discordLinks]);
         changelogText.BackColor = SystemInformation.HighContrast ? SystemColors.Menu : changelogMenu.BackColor;
         changelogText.ForeColor = SystemInformation.HighContrast ? SystemColors.MenuText : SettingsPopup.TextColor;
         changelogText.Font = changelogMenu.Font;
@@ -110,6 +114,13 @@ internal sealed class MainWindow : Form
         minimizeToTray.Click += (_, _) =>
             SavePreference(MinimizeToTrayFile, minimizeToTray.Checked ? "true" : "false",
                 "Aurral couldn't remember the tray setting for next time.");
+        trackTitle.Click += async (_, _) =>
+        {
+            SavePreference(TrackTitleFile, trackTitle.Checked ? "true" : "false",
+                "Aurral couldn't remember the window title setting for next time.");
+            await RefreshTitleAsync();
+        };
+        titleTimer.Tick += async (_, _) => await RefreshTitleAsync();
         discordActivity.Click += async (_, _) => await ToggleDiscordAsync();
         discordLinks.Click += (_, _) =>
             SavePreference(DiscordLinksFile, discordLinks.Checked ? "true" : "false", "Aurral couldn't save the Discord track details setting.");
@@ -118,6 +129,7 @@ internal sealed class MainWindow : Form
         {
             captionBar.PerformLayout();
             discordTimer.Enabled = discordActivity.Checked;
+            titleTimer.Start();
             await Task.WhenAll(CheckForAppUpdateAsync(install: false), InitializeBrowserAsync());
         };
     }
@@ -173,6 +185,7 @@ internal sealed class MainWindow : Form
         if (disposing)
         {
             discordTimer.Dispose();
+            titleTimer.Dispose();
             discord.Dispose();
             captionToolTips.Dispose();
             changelogMenu.Dispose();
@@ -257,6 +270,22 @@ internal sealed class MainWindow : Form
             await discord.UpdateAsync(activity is null ? null : JsonSerializer.SerializeToElement(activity));
         }
         finally { refreshingDiscord = false; }
+    }
+
+    private static string AppName => Application.ProductName ?? "Aurral";
+
+    private async Task RefreshTitleAsync()
+    {
+        if (refreshingTitle || IsDisposed) return;
+        refreshingTitle = true;
+        try
+        {
+            var track = trackTitle.Checked ? await tray.ReadNowPlayingAsync() : null;
+            if (IsDisposed) return;
+            var title = WindowTitle.Compose(AppName, trackTitle.Checked ? track : null);
+            if (Text != title) Text = title;
+        }
+        finally { refreshingTitle = false; }
     }
 
     private async Task CheckForAppUpdateAsync(bool install)
@@ -388,6 +417,7 @@ internal sealed class MainWindow : Form
 
     private string AddressFile => Path.Combine(appData, "server.txt");
     private string MinimizeToTrayFile => Path.Combine(appData, "minimize-to-tray.txt");
+    private string TrackTitleFile => Path.Combine(appData, "track-in-title.txt");
     private string DiscordActivityFile => Path.Combine(appData, "discord-rich-presence.txt");
     private string DiscordLinksFile => Path.Combine(appData, "discord-listen-links.txt");
 
@@ -489,7 +519,7 @@ internal sealed class MainWindow : Form
         if (IsDisposed) return;
 
         serverAddress = server.AbsoluteUri;
-        Text = $"{Application.ProductName} — {server.Authority}";
+        Text = AppName;
         openingNavigation = null;
         openingServer = true;
         tray.Visible = true;

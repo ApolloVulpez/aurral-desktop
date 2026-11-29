@@ -28,6 +28,7 @@ const setupFile = path.join(__dirname, "setup.html");
 const navigationFile = path.join(__dirname, "navigation.html");
 const settingsMenuFile = path.join(__dirname, "settings.html");
 const navigationHeight = 36;
+const appName = "Aurral Desktop";
 const connectTimeoutMs = 15_000;
 const isLinux = process.platform === "linux";
 const isFlatpak = isLinux && Boolean(process.env.FLATPAK_ID);
@@ -54,6 +55,7 @@ let updateStatus = "";
 let discordRefresh;
 let refreshingDiscord = false;
 let mediaControls;
+let windowTitleState = null;
 
 if (isLinux) {
   const disabledFeatures = app.commandLine.getSwitchValue("disable-features");
@@ -76,9 +78,10 @@ function readSettings() {
   try {
     const saved = JSON.parse(fs.readFileSync(settingsFile, "utf8"));
     return { serverUrl: parseServer(saved.serverUrl)?.href ?? "", minimizeToTray: saved.minimizeToTray !== false,
+      showTrackInTitle: saved.showTrackInTitle !== false,
       discordPresence: saved.discordPresence === true, discordListenLinks: saved.discordListenLinks === true };
   } catch {
-    return { serverUrl: "", minimizeToTray: true, discordPresence: false, discordListenLinks: false };
+    return { serverUrl: "", minimizeToTray: true, showTrackInTitle: true, discordPresence: false, discordListenLinks: false };
   }
 }
 
@@ -113,6 +116,27 @@ async function refreshDiscord() {
   } finally {
     refreshingDiscord = false;
   }
+}
+
+// Song first: taskbar thumbnails and window lists cut long titles, so the artist and app name go last.
+function windowTitle(state) {
+  const clean = value => String(value ?? "").replace(/\s+/g, " ").trim();
+  const title = clean(state?.track?.title);
+  if (!settings?.showTrackInTitle || !title || !["playing", "paused"].includes(state.status)) return appName;
+  let line = [title, clean(state.track.artist), appName].filter(Boolean).join(" · ");
+  if (state.preview) line = `(Preview) ${line}`;
+  if (state.status === "paused") line = `(Paused) ${line}`;
+  return line;
+}
+
+function updateWindowTitle(state = windowTitleState) {
+  windowTitleState = state;
+  const window = player;
+  if (!window || window.isDestroyed()) return;
+  const title = windowTitle(state);
+  if (window.getTitle() === title) return;
+  window.setTitle(title);
+  window.webContents.send("aurral:window-title", title);
 }
 
 function applyDiscordSettings() {
@@ -306,13 +330,14 @@ function chooseSetting(action) {
     openSetup();
     return;
   }
-  if (action !== "minimizeToTray" && action !== "discordPresence" && action !== "discordListenLinks") return;
+  if (!["minimizeToTray", "showTrackInTitle", "discordPresence", "discordListenLinks"].includes(action)) return;
   if (action === "discordListenLinks" && !settings.discordPresence) return;
 
   settings[action] = !settings[action];
   saveSettings();
   if (action === "discordPresence") applyDiscordSettings();
   if (action === "discordListenLinks") void refreshDiscord();
+  if (action === "showTrackInTitle") updateWindowTitle();
 }
 
 function requestSettings() {
@@ -384,7 +409,8 @@ function attachCaptionPopup(window, page) {
     if (popup === "settings") {
       overlay.webContents.send("aurral:settings-state", {
         anchor,
-        state: { minimizeToTray: settings.minimizeToTray, discordPresence: settings.discordPresence,
+        state: { minimizeToTray: settings.minimizeToTray, showTrackInTitle: settings.showTrackInTitle,
+          discordPresence: settings.discordPresence,
           discordListenLinks: settings.discordListenLinks },
       });
       return;
@@ -438,6 +464,7 @@ function attachNavigation(window, view) {
   };
   toolbar.on("did-finish-load", () => {
     updateButtons();
+    toolbar.send("aurral:window-title", window.getTitle());
     sendUpdateStatus(toolbar);
   });
   page.on("did-navigate", updateButtons);
@@ -514,7 +541,7 @@ async function openServer(server) {
   let window;
   try {
     window = new BrowserWindow({
-      title: "Aurral Desktop",
+      title: appName,
       width: 1200,
       height: 800,
       minWidth: 520,
@@ -629,6 +656,7 @@ async function refreshPlaybackControls() {
     const page = playerPage;
     const state = await playback("state");
     if (quitting || page !== playerPage) return;
+    updateWindowTitle(state);
     mediaControls?.update(state);
     const signature = JSON.stringify(state);
     if (signature === lastPlaybackState) return;

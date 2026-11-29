@@ -43,6 +43,10 @@ function installMediaBridge(serverUrl) {
     return best;
   };
 
+  // The Media Session has no preview flag, so read the web player's Preview chip.
+  const previewPlaying = () => Boolean(document.querySelector(".global-player .preview-chip, .now-playing .preview-chip")) ||
+    /^Preview(?: · |$)/.test(document.querySelector(".global-player__mini-copy .global-player__subtitle")?.textContent?.trim() ?? "");
+
   window.__aurralTrayMedia = command => {
     const playing = session.playbackState === "playing";
     const toggle = playing ? "pause" : "play";
@@ -63,6 +67,8 @@ function installMediaBridge(serverUrl) {
         canPlay: handlers.has("play"),
         canPause: handlers.has("pause"),
         track: track ? { title: track.title, artist: track.artist, album: track.album, artwork: coverArt(track.artwork) } : null,
+        status: session.playbackState,
+        preview: track ? previewPlaying() : false,
       };
     }
 

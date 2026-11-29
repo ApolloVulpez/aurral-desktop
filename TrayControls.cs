@@ -36,7 +36,17 @@ internal sealed class TrayControls : IDisposable
                 else handlers.delete(action);
             };
 
+            // The Media Session has no preview flag, so read the web player's Preview chip.
+            const previewPlaying = () => Boolean(document.querySelector(".global-player .preview-chip, .now-playing .preview-chip")) ||
+                /^Preview(?: · |$)/.test(document.querySelector(".global-player__mini-copy .global-player__subtitle")?.textContent?.trim() ?? "");
+
             window.__aurralTrayMedia = command => {
+                if (command === "title") {
+                    const metadata = session.metadata;
+                    const status = session.playbackState;
+                    if (!metadata?.title || (status !== "playing" && status !== "paused")) return null;
+                    return { title: metadata.title, artist: metadata.artist, paused: status === "paused", preview: previewPlaying() };
+                }
                 if (command === "presence") {
                     const metadata = session.metadata;
                     if (session.playbackState !== "playing" || !metadata) return null;
@@ -141,6 +151,17 @@ internal sealed class TrayControls : IDisposable
         next.Enabled = state?.CanNext == true;
     }
 
+    internal async Task<NowPlaying?> ReadNowPlayingAsync()
+    {
+        var result = await ExecuteAsync("title");
+        if (result is null) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<NowPlaying>(result, JsonSerializerOptions.Web);
+        }
+        catch (JsonException) { return null; }
+    }
+
     internal async Task<DiscordPlayback?> ReadDiscordActivityAsync(string serverAddress, bool shareTrackDetails)
     {
         var result = await ExecuteScriptAsync($"{DiscordActivityScript}({JsonSerializer.Serialize(serverAddress)}, " +
@@ -177,4 +198,6 @@ internal sealed class TrayControls : IDisposable
     }
 
     internal sealed record PlaybackState(bool Playing, bool CanToggle, bool CanPrevious, bool CanNext);
+
+    internal sealed record NowPlaying(string? Title, string? Artist, bool Paused, bool Preview);
 }
