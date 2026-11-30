@@ -9,6 +9,7 @@
   <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/windows-v0.1.7"><img src="https://img.shields.io/badge/Windows-v0.1.7-84cc16" alt="Windows release" /></a>
   <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/macos-v0.1.8"><img src="https://img.shields.io/badge/macOS-v0.1.8-84cc16" alt="macOS release" /></a>
   <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/linux-v0.1.11"><img src="https://img.shields.io/badge/Linux-v0.1.11-84cc16" alt="Linux release" /></a>
+  <a href="https://github.com/ApolloVulpez/aurral-desktop/releases"><img src="https://img.shields.io/github/downloads/ApolloVulpez/aurral-desktop/total?color=2496ed&label=downloads" alt="Total downloads" /></a>
 </p>
 
 <p align="center">The Official Windows, macOS, and Linux desktop front end for your Aurral server.</p>
