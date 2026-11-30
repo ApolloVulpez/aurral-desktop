@@ -11,7 +11,7 @@
   <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/linux-v0.1.11"><img src="https://img.shields.io/badge/Linux-v0.1.11-84cc16" alt="Linux release" /></a>
 </p>
 
-<p align="center">A Windows, macOS, and Linux desktop front end for your Aurral server.</p>
+<p align="center">The Official Windows, macOS, and Linux desktop front end for your Aurral server.</p>
 
 <p align="center">
   <a href="https://github.com/lklynet/aurral">Aurral project</a> ·
