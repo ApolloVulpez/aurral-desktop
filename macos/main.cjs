@@ -604,6 +604,9 @@ async function openServer(server) {
     player = window;
     playerPage = page;
     settings.serverUrl = server.href;
+    // The startup update check can finish before this window becomes the player,
+    // so send its result again now that update messages have a window to reach.
+    sendUpdateStatus();
     owner?.destroy();
     previous?.destroy();
     window.show();
