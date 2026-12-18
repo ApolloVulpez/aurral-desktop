@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/windows-v0.1.7"><img src="https://img.shields.io/badge/Windows-v0.1.7-84cc16" alt="Windows release" /></a>
-  <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/macos-v0.1.9"><img src="https://img.shields.io/badge/macOS-v0.1.9-84cc16" alt="macOS release" /></a>
+  <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/macos-v0.1.10"><img src="https://img.shields.io/badge/macOS-v0.1.10-84cc16" alt="macOS release" /></a>
   <a href="https://github.com/ApolloVulpez/aurral-desktop/releases/tag/linux-v0.1.12"><img src="https://img.shields.io/badge/Linux-v0.1.12-84cc16" alt="Linux release" /></a>
   <a href="https://github.com/ApolloVulpez/aurral-desktop/releases"><img src="https://img.shields.io/github/downloads/ApolloVulpez/aurral-desktop/total?color=2496ed&label=downloads" alt="Total downloads" /></a>
 </p>
@@ -43,7 +43,7 @@ The installer includes .NET and installs the Microsoft Edge WebView2 Runtime if 
 
 ### macOS
 
-Download the DMG for [Apple Silicon](https://github.com/ApolloVulpez/aurral-desktop/releases/download/macos-v0.1.9/Aurral-Desktop-0.1.9-macOS-arm64.dmg) or [Intel](https://github.com/ApolloVulpez/aurral-desktop/releases/download/macos-v0.1.9/Aurral-Desktop-0.1.9-macOS-x64.dmg). Open the disk image and drag **Aurral Desktop** into **Applications**. These builds require macOS 13 or later. They are signed and notarized by Apple.
+Download the DMG for [Apple Silicon](https://github.com/ApolloVulpez/aurral-desktop/releases/download/macos-v0.1.10/Aurral-Desktop-0.1.10-macOS-arm64.dmg) or [Intel](https://github.com/ApolloVulpez/aurral-desktop/releases/download/macos-v0.1.10/Aurral-Desktop-0.1.10-macOS-x64.dmg). Open the disk image and drag **Aurral Desktop** into **Applications**. These builds require macOS 13 or later. They are signed and notarized by Apple.
 
 ### Linux
 

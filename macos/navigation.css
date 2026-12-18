@@ -24,15 +24,16 @@ nav {
   font: 12px system-ui, sans-serif;
 }
 
-.controls-left .title {
-  order: 1;
-  margin-inline: 4px auto;
-}
-
 .mac nav {
   left: 76px;
   width: calc(100% - 76px);
 }
+
+.mac #back, .mac #forward { order: 1; }
+
+.mac .title { order: 2; }
+
+.mac #changelog, .mac #update, .mac #settings { order: 3; }
 
 button {
   display: grid;

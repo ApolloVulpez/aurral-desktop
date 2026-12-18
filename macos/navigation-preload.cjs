@@ -8,21 +8,11 @@ window.addEventListener("DOMContentLoaded", () => {
   const settings = document.getElementById("settings");
 
   function togglePopup(button) {
-    const { left, right } = button.getBoundingClientRect();
-    const alignLeft = document.body.classList.contains("controls-left");
-    ipcRenderer.send("aurral:toggle-caption-popup", button.id, { x: alignLeft ? left : right, alignLeft });
+    const { right } = button.getBoundingClientRect();
+    ipcRenderer.send("aurral:toggle-caption-popup", button.id, { x: right, alignLeft: false });
   }
 
-  if (process.platform === "darwin") {
-    document.body.classList.add("mac", "controls-left");
-  } else if (navigator.windowControlsOverlay) {
-    const overlay = navigator.windowControlsOverlay;
-    const positionButtons = () => {
-      document.body.classList.toggle("controls-left", overlay.getTitlebarAreaRect().x > 0);
-    };
-    positionButtons();
-    overlay.addEventListener("geometrychange", positionButtons);
-  }
+  if (process.platform === "darwin") document.body.classList.add("mac");
 
   back.addEventListener("click", () => ipcRenderer.send("aurral:navigate-history", "back"));
   forward.addEventListener("click", () => ipcRenderer.send("aurral:navigate-history", "forward"));
