@@ -712,8 +712,10 @@ if (!app.requestSingleInstanceLock({ playbackAction: launcherPlaybackAction }) |
     settingsFile = path.join(app.getPath("userData"), "settings.json");
     settings = readSettings();
     const browserSession = session.fromPartition("persist:aurral");
-    browserSession.setPermissionRequestHandler((_contents, _permission, respond) => respond(false));
-    browserSession.setPermissionCheckHandler(() => false);
+    // The web page needs clipboard write for Copy buttons, such as lounge invites.
+    const allowedPermissions = new Set(["clipboard-sanitized-write"]);
+    browserSession.setPermissionRequestHandler((_contents, permission, respond) => respond(allowedPermissions.has(permission)));
+    browserSession.setPermissionCheckHandler((_contents, permission) => allowedPermissions.has(permission));
 
     ipcMain.handle("aurral:connect", async (event, address) => {
       if (!setup || event.senderFrame !== setup.webContents.mainFrame || opening) return "Connection unavailable.";
