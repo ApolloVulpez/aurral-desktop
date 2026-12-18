@@ -462,8 +462,15 @@ function attachNavigation(window, view) {
       forward: page.navigationHistory.canGoForward(),
     });
   };
+  const updateFullscreen = () => {
+    if (toolbar.isDestroyed()) return;
+    toolbar.send("aurral:fullscreen", window.isFullScreen());
+  };
+  window.on("enter-full-screen", updateFullscreen);
+  window.on("leave-full-screen", updateFullscreen);
   toolbar.on("did-finish-load", () => {
     updateButtons();
+    updateFullscreen();
     toolbar.send("aurral:window-title", window.getTitle());
     sendUpdateStatus(toolbar);
   });

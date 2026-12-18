@@ -29,6 +29,12 @@ nav {
   width: calc(100% - 76px);
 }
 
+.fullscreen nav,
+.mac.fullscreen nav {
+  left: 0;
+  width: 100%;
+}
+
 .mac #back, .mac #forward { order: 1; }
 
 .mac .title { order: 2; }

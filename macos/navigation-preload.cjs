@@ -28,6 +28,9 @@ window.addEventListener("DOMContentLoaded", () => {
     title.textContent = text;
     document.title = text;
   });
+  ipcRenderer.on("aurral:fullscreen", (_event, fullscreen) => {
+    document.body.classList.toggle("fullscreen", fullscreen === true);
+  });
   ipcRenderer.on("aurral:history-state", (_event, state) => {
     back.disabled = !state.back;
     forward.disabled = !state.forward;
